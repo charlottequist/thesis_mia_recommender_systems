@@ -1,0 +1,71 @@
+# configs/experiment.yaml
+# What the experiment grid runs: seeds, models, defences, attackers and operating points.
+# Strength grids for the defences live in configs/defences.yaml.
+
+seeds: [0, 1, 2]                  # three repetitions (Methodology 3.3.6)
+
+# Seed of a component = base seed + offset, so that components stay independent
+# (e.g. target and shadow models must NOT share the same initialisation).
+seed_offsets:
+  partition: 0                    # target/shadow partition and per-user splits
+  member_sampling: 1              # sampling of members and non-members
+  target_model: 100               # initialisation and negative sampling of the target model
+  shadow_model: 200               # initialisation and negative sampling of the shadow model
+  noise: 300                      # noise draws of the output perturbation
+  attack_negatives: 400           # random items drawn by the attacker (bpr_loss statistic)
+deterministic_torch: true         # torch deterministic algorithms (slower, reproducible)
+
+models: [bpr_mf, lightgcn]
+
+# Early stopping is part of the standard training protocol (models.yaml), not a defence.
+defences: [none, l2, output_perturbation, popularity_smoothing]
+reuse_baseline_for_inference_defences: true   # output perturbation and popularity smoothing
+                                              # are applied to the undefended model (no retraining)
+
+attackers:
+  non_adaptive:
+    shadow_defence: none               # shadow model is always undefended
+    threshold: global                  # one tau per model architecture, calibrated once
+  adaptive:
+    shadow_defence: same_as_target     # same defence AND same strength as the target
+    threshold: per_condition           # separate tau for every defence/strength condition
+
+attack:
+  # Black-box: the attacker only observes the relevance score s(u, i) of any pair he queries.
+  statistics: [score, bpr_loss]    # run 'score' first (simplest); 'bpr_loss' as second attack
+  bpr_negatives: 10                # K random items for the bpr_loss statistic
+  decision_rule: ge_tau            # predict "member" if statistic >= tau
+  alpha: [1.0e-3, 1.0e-2]          # FPR levels 0.1% and 1%
+  youden_threshold: true           # also: threshold maximising balanced accuracy on the shadow model
+  calibration:
+    data: shadow_non_members       # tau is set on the shadow model only
+  min_non_members_warning: 5000    # warn when too few non-members for a stable 0.1% FPR estimate
+  roc: true                        # also sweep the threshold for ROC curves
+
+evaluation:
+  privacy: [tpr_at_alpha, realised_fpr, roc_auc, balanced_accuracy]
+  utility: [ndcg@10, recall@10]    # defined in models.yaml (evaluation)
+  baseline_attacker: chance        # TPR = FPR
+  aggregate: mean_std_over_seeds
+  bootstrap_ci: false              # [CONFIRM] optional bootstrap CIs over users
+
+overfitting_analysis:              # separate from the main grid
+  enabled: true
+  model: bpr_mf
+  epochs: 200                      # trained beyond the optimum on purpose, only here
+  checkpoint_every: 5              # run the attack every 5 epochs
+  train_loss_sample: 50000         # fixed sample of training pairs for a comparable train loss
+  relate_gap_to: [auc, tpr_at_alpha, balanced_accuracy]
+
+output:
+  results_dir: results
+  raw_file: results/raw/runs.csv   # long format: one row per (model, condition, seed, attacker, ...)
+  overwrite: false                 # never overwrite finished runs, resume instead
+  save_models: false               # models are large and can be retrained from the seed
+  log_level: INFO
+
+debug:
+  enabled: false                   # (the debug subset itself is set in data.yaml)
+  seeds: [0]
+  models: [bpr_mf]
+  defences: [none]

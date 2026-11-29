@@ -1,0 +1,34 @@
+# configs/defences.yaml
+# Privacy defences and their strength grids (see Methodology, Table 2).
+# Grid ranges are checked on VALIDATION utility only, never on attack results.
+# Early stopping is NOT listed here: it is part of the standard training protocol (models.yaml).
+
+reference:
+  # Reference scale for relative noise and penalties (sigma, gamma).
+  # Computed per model on validation users: mean over users of the std of that
+  # user's scores across all items.
+  score_std: mean_user_std_val
+
+none:
+  applied_during: none            # undefended baseline: reg_weight 0, standard early stopping
+
+l2:
+  applied_during: training
+  penalty_on: batch_embeddings    # identical for BPR-MF and LightGCN (layer-0 embeddings for LightGCN)
+  # reg = lambda * (1 / (2 * B)) * sum over the batch of (||e_u||^2 + ||e_i||^2 + ||e_j||^2)
+  # with B = batch size, u = user, i = positive item, j = negative item.
+  # This is added to the BPR loss; no optimiser weight decay is used.
+  lambda_grid: [1.0e-4, 1.0e-3, 1.0e-2, 3.0e-2, 1.0e-1]
+    
+output_perturbation:
+  applied_during: inference
+  distribution: gaussian
+  sigma_grid: [0.25, 0.5, 1.0]    # noise std, in units of reference.score_std
+  draws_per_query: 1              # one noisy answer per (u, i) query
+
+popularity_smoothing:
+  applied_during: inference
+  popularity_source: train_counts           # n_i from the training data of the model being queried
+  transform: log1p_standardised             # z_i = z-score of log(1 + n_i) across items
+  gamma_grid: [0.25, 0.5, 1.0]              # penalty strength, in units of reference.score_std
+  # returned score = s(u, i) - gamma * score_std * z_i

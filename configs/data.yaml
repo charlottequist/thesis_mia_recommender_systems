@@ -1,0 +1,41 @@
+# configs/data.yaml
+# Settings for data loading, binarisation, splitting and member sampling.
+# Paths are relative to the project root.
+
+dataset:
+  name: ml-1m
+  download_url: https://files.grouplens.org/datasets/movielens/ml-1m.zip  # check on grouplens.org
+  raw_dir: data/raw/ml-1m
+  ratings_file: ratings.dat
+  separator: "::"                 # ratings.dat uses '::' as delimiter
+  columns: [user_id, item_id, rating, timestamp]
+  processed_dir: data/processed
+
+binarise:
+  # Every observed rating counts as one positive interaction;
+  # the rating value and timestamp are not used afterwards.
+  positive_threshold: 1           # rating >= 1 keeps all ratings
+  remap_ids: true                 # make user/item ids contiguous (0..n-1)
+  
+partition:
+  mode: within_user       # within_user | by_user
+  target_fraction: 0.5    # within_user: aandeel van ELKE gebruiker; by_user: aandeel van de GEBRUIKERS
+
+split:
+  # Applied per user, within each world (target and shadow).
+  train: 0.8
+  val: 0.1
+  test: 0.1
+  min_val_test_per_user: 1        # every user keeps at least this many val and test interactions
+
+members:
+  # Members come from train, non-members from the held-out test set of the same user.
+  # n_u = min(|train_u|, |test_u|) of each class is sampled per user (1:1 balance).
+  rule: min_train_test
+  ratio: 1.0                      # non-members per member
+  sample_without_replacement: true
+
+debug:
+  # Small subset to run the whole pipeline quickly.
+  enabled: false
+  n_users: 500

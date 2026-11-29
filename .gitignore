@@ -1,0 +1,43 @@
+# --- Data: MovieLens licence forbids redistribution ---
+data/
+*.dat
+ml-1m/
+ml-1m.zip
+splits/
+
+# --- Per-pair result files (contain MovieLens user/item IDs) ---
+results/raw/*pairs*
+results/raw/error_pairs_*
+results/raw/error_hits_*
+results/raw/*.partial
+# [CHECK: add any other per-pair or per-user file patterns here]
+
+# --- Models and checkpoints (reproducible from the seeds) ---
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+
+# --- Python / environment ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Archives and private documents ---
+*.zip
+*.docx
+*.pptx
+~$*

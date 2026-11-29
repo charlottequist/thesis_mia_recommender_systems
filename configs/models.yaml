@@ -1,0 +1,39 @@
+# configs/models.yaml
+# Model architectures and shared training settings.
+# Defence-specific settings (L2 weight, noise, popularity) live in configs/defences.yaml.
+
+training:                          # shared by both models
+  optimiser: adam
+  learning_rate: 0.001
+  batch_size: 2048
+  negatives_per_positive: 1        # uniformly sampled items the user has not interacted with
+  exclude_train_positives: true    # a sampled negative may never be a training positive of that user
+  loss: bpr                        # pairwise Bayesian personalised ranking loss
+  reg_weight: 0.0                  # undefended baseline: no explicit regularisation
+  device: auto                     # auto = GPU if available, otherwise CPU
+  max_epochs: 300
+  early_stopping:                  # STANDARD protocol for every model, also the undefended baseline
+    metric: recall@20              # validation metric
+    patience: 10
+    restore_best: true             # keep the weights of the best epoch
+
+bpr_mf:
+  embedding_dim: 64
+  init:
+    method: normal                 # [CONFIRM] initialisation of the embeddings
+    std: 0.1
+
+lightgcn:
+  embedding_dim: 64
+  n_layers: 3
+  adjacency_normalisation: symmetric   # D^-1/2 A D^-1/2, as in He et al. (2020)
+  layer_combination: mean              # uniform average over layers 0..K (He et al., 2020)
+  init:
+    method: normal                 # [CONFIRM] initialisation of the embeddings
+    std: 0.1
+
+evaluation:
+  ranking: full                    # rank all items, not a sampled subset
+  exclude_train_items: true        # items the user interacted with in training are removed
+  top_k: [10]                      # utility: NDCG@10 and Recall@10
+  val_top_k: [20]                  # validation criterion for early stopping (Recall@20)
