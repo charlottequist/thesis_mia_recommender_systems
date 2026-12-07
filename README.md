@@ -1,7 +1,7 @@
 # Privacy Defences Against Adaptive Membership Inference Attacks in Recommender Systems
 
 MSc Data Science and Society thesis, Tilburg University, 2026.
-Author: Charlotte Quist · Supervisor: Niloy Purkait · Second reader: Boris Cule
+Author: Charlotte Quist · Supervisor: Niloy Purkait · Second reader: Grzegorz Chrupała
 
 ## Overview
 
