@@ -35,28 +35,30 @@ Not included (see `.gitignore`): the MovieLens data, all derived splits, per-pai
 ## Data
 
 MovieLens-1M is **not** included, because the GroupLens licence does not allow redistribution.
-Download `ml-1m.zip` from https://grouplens.org/datasets/movielens/1m/ and unzip it to `data/raw/ml-1m/`
-[CHECK: path expected by `configs/data.yaml`].
+Download `ml-1m.zip` from https://grouplens.org/datasets/movielens/1m/ and unzip it so that the ratings file is at
+`data/raw/ml-1m/ratings.dat` (the path set in `configs/data.yaml`).
 
 Harper, F. M., & Konstan, J. A. (2015). The MovieLens datasets: History and context.
 *ACM Transactions on Interactive Intelligent Systems, 5*(4), 1–19. https://doi.org/10.1145/2827872
 
 ## Installation
 
-Python [CHECK: version, e.g. 3.11].
+Python 3.10 or higher; the experiments were run with Python 3.13.9.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows (PowerShell): .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 pip install -e .
-pytest                           # 49 tests: splits do not overlap, members/non-members balanced, models, attack
+pytest                           # unit tests: splits do not overlap, members/non-members balanced, models, attack
 ```
 
 ## How to reproduce the results
 
-Every script takes `--model bpr_mf` (default) or `--model lightgcn` and runs base seeds 0, 1 and 2 unless stated otherwise
-[CHECK flags]. Each random component has its own seed (base seed + offset; see `DECISIONS.md` 1.6). Deterministic torch
+The experiment scripts (02, 03, 05, 08, 09, 11) take `--model bpr_mf` (default) or `--model lightgcn` and run one base
+seed per call with `--seed` (default 0); run them with `--seed 0`, `--seed 1` and `--seed 2`. Scripts 01 and 10 loop over
+all seeds in `configs/experiment.yaml`; the aggregation and plotting scripts combine the seeds they find in
+`results/raw/`. Each random component has its own seed (base seed + offset; see `DECISIONS.md` 1.6). Deterministic torch
 operations are switched on.
 
 | Step | Script | Output |
@@ -79,8 +81,7 @@ operations are switched on.
 Error-analysis settings: BPR-MF `--l2 0.03 --sigma 0.25 --gamma 0.25`; LightGCN `--l2 0.001 --sigma 0.25 --gamma 0.5`
 (chosen on validation utility only, see `DECISIONS.md` 6.9 and 8.7).
 
-`scripts/bench_epoch.py` measures time per epoch. [CHECK: remove `03b_plot_overfitting.py` and `16_group_boundaries.py`
-if they are not in the repository, or mark them as optional.]
+`scripts/bench_epoch.py` measures time per epoch.
 
 ### Hardware and runtime
 
@@ -96,7 +97,7 @@ Aggregated tables are in `results/tables/`, figures in `results/figures/`. The p
 
 ## Technology and AI use
 
-Libraries and versions: `requirements.txt` and thesis Appendix [X]. Generative AI (Claude, Anthropic) assisted with
+Libraries and versions: `requirements.txt` and Table A2 in the thesis appendix. Generative AI (Claude, Anthropic) assisted with
 code, debugging and documentation. See `AI_USE_LOG.md` and the DSECT statement in the thesis.
 
 ## Licence and citation
